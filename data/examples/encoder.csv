@@ -1,0 +1,7 @@
+value:num,color:cat,label:class,constant:num,missing:num
+100,test-only,b,9,5
+2,red,a,7,?
+6,blue,b,7,?
+?,red,a,7,?
+?,?,b,7,?
+?,other-only,a,7,?
