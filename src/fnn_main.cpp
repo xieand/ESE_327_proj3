@@ -11,7 +11,6 @@
 
 #ifdef FNN_USE_CUDA
 #include "fnn_gpu.h"
-#include "fnn_gpu_batch.h"
 #endif
 
 int main(int argc, char** argv) {
@@ -51,12 +50,14 @@ int main(int argc, char** argv) {
                     << " batch_size=" << model.batch_size << " epochs=" << model.epochs;
         info.options = description.str();
 #ifdef FNN_USE_CUDA
-        size_t peak_device_bytes = 0;
-        info.device = {"gpu", ml::fnn_gpu_device_name(), &peak_device_bytes};
-        ml::run_evaluation(data, run, info, [&] { return std::make_unique<ml::FnnGpu>(model, peak_device_bytes); });
+        ml::FnnDeviceMemory memory;
+        info.device = {"gpu", ml::fnn_gpu_device_name(), &memory.peak_bytes};
+        ml::run_evaluation(data, run, info, [&] { return std::make_unique<ml::FnnGpu>(model, memory); });
 #else
         ml::run_evaluation(data, run, info, [model] { return std::make_unique<ml::FnnCpu>(model); });
 #endif
+        // Flush the report before runtime shutdown so redirected CUDA output reaches the caller.
+        std::fflush(stdout);
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;

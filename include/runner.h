@@ -11,6 +11,8 @@
 
 namespace ml {
 
+std::vector<int32_t> read_fold_ids(const std::string& path, size_t rows, int id_count);
+
 // Minimal option parser: options are taken out one by one, whatever is left
 // at the end is positional (or an error).
 class Args {

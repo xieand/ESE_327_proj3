@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "fnn.h"
+#include "validation_output.h"
 
 namespace ml {
 namespace {
@@ -36,8 +37,9 @@ constexpr std::array<Sample, 2> batch{{worked, {{-1.0f, 0.5f}, 0}}};
 
 double compare(const char* name, double expected, double actual, double tolerance) {
     const double error = std::abs(expected - actual);
-    std::printf("  %-12s % .10f % .10f  %.3e\n", name, expected, actual, error);
+    if (validation::verbose) std::printf("  %-12s % .10f % .10f  %.3e\n", name, expected, actual, error);
     if (!(error <= tolerance)) {
+        std::fprintf(stderr, "%s expected %.12g, got %.12g (tolerance %.1e)\n", name, expected, actual, tolerance);
         throw std::runtime_error(std::string("FNN math check failed for ") + name);
     }
     return error;
@@ -100,19 +102,21 @@ struct FnnMathChecks {
             0.5 - 0.15625 * p, -0.25 + 0.15625 * p, 0.25, 0.75, 0.125 - 0.125 * p, -0.25 + 0.125 * p,
         };
 
-        std::puts("Worked 2 -> 2 -> 2 network");
-        std::puts("  x = [1, 2], target class = 1 (zero-based), batch size = 1, learning rate = 0.125.");
-        std::puts("  W1 = [[0.5, -0.5], [0.25, 0.25]], b1 = [0.25, -0.5].");
-        std::puts("  W2 = [[0.5, -0.25], [0.25, 0.75]], b2 = [0.125, -0.25].");
-        std::puts("  x W1 + b1 = [1.25, -0.5], so h = [1.25, 0].");
-        std::puts("  z = h W2 + b2 = [0.75, -0.5625].");
-        std::puts("  With p = exp(1.3125) / (1 + exp(1.3125)), softmax(z) = [p, 1-p].");
-        std::puts("  L = log(1 + exp(1.3125)) and delta2 = [p, -p].");
-        std::puts("  ReLU gates the second hidden unit, so delta1 = [0.75p, 0].");
-        std::puts("  dW1 = x^T delta1, db1 = delta1, dW2 = h^T delta2, db2 = delta2.");
-        std::puts("  Each parameter changes by -0.125 times its gradient.");
-        std::printf("  Absolute tolerance = %.0e\n", tolerance);
-        std::puts("  Quantity          Expected        Actual       Abs. error");
+        if (validation::verbose) {
+            std::puts("Worked 2 -> 2 -> 2 network");
+            std::puts("  x = [1, 2], target class = 1 (zero-based), batch size = 1, learning rate = 0.125.");
+            std::puts("  W1 = [[0.5, -0.5], [0.25, 0.25]], b1 = [0.25, -0.5].");
+            std::puts("  W2 = [[0.5, -0.25], [0.25, 0.75]], b2 = [0.125, -0.25].");
+            std::puts("  x W1 + b1 = [1.25, -0.5], so h = [1.25, 0].");
+            std::puts("  z = h W2 + b2 = [0.75, -0.5625].");
+            std::puts("  With p = exp(1.3125) / (1 + exp(1.3125)), softmax(z) = [p, 1-p].");
+            std::puts("  L = log(1 + exp(1.3125)) and delta2 = [p, -p].");
+            std::puts("  ReLU gates the second hidden unit, so delta1 = [0.75p, 0].");
+            std::puts("  dW1 = x^T delta1, db1 = delta1, dW2 = h^T delta2, db2 = delta2.");
+            std::puts("  Each parameter changes by -0.125 times its gradient.");
+            std::printf("  Absolute tolerance = %.0e\n", tolerance);
+            std::puts("  Quantity          Expected        Actual       Abs. error");
+        }
 
         Parameters params = initial_parameters();
         Parameters gradient(2, 2, 2);
@@ -133,32 +137,34 @@ struct FnnMathChecks {
         compare("delta1[0]", 0.75 * p, hidden_delta[0], tolerance);
         compare("delta1[1]", 0.0, hidden_delta[1], tolerance);
 
-        std::puts("  Gradient          Expected        Actual       Abs. error");
+        if (validation::verbose) std::puts("  Gradient          Expected        Actual       Abs. error");
         const auto actual_gradient = flatten(gradient);
         for (size_t i = 0; i < parameter_names.size(); ++i) {
             compare(parameter_names[i], expected_gradient[i], actual_gradient[i], tolerance);
         }
 
-        std::puts("  Updated param.    Expected        Actual       Abs. error");
+        if (validation::verbose) std::puts("  Updated param.    Expected        Actual       Abs. error");
         FnnCpu::apply_batch_gradient(params, gradient, learning_rate, 1);
         const auto actual_update = flatten(params);
         for (size_t i = 0; i < parameter_names.size(); ++i) {
             compare(parameter_names[i], expected_update[i], actual_update[i], tolerance);
         }
-        std::puts("  PASS worked example");
+        std::puts("PASS  Worked 2 -> 2 -> 2 network");
     }
 
     static void finite_differences() {
         constexpr double step = 1e-5;
         constexpr double tolerance = 2e-6;
-        std::puts("\nCentral finite differences for all 12 parameters");
-        std::puts("  Same initial parameters as the worked example.");
-        std::puts("  Sample 1 has x = [1, 2], target = 1, hidden preactivations = [1.25, -0.5].");
-        std::puts("  Sample 2 has x = [-1, 0.5], target = 0, hidden preactivations = [-0.125, 0.125].");
-        std::puts("  Each hidden unit is active on one sample. Perturbations stay away from the ReLU kink.");
-        std::printf("  Expected = (mean_loss(theta + step) - mean_loss(theta - step)) / (2 step)\n"
-                    "  Reference uses double precision. Step = %.0e, absolute tolerance = %.0e.\n", step, tolerance);
-        std::puts("  Quantity          Expected        Actual       Abs. error");
+        if (validation::verbose) {
+            std::puts("\nCentral finite differences for all 12 parameters");
+            std::puts("  Same initial parameters as the worked example.");
+            std::puts("  Sample 1 has x = [1, 2], target = 1, hidden preactivations = [1.25, -0.5].");
+            std::puts("  Sample 2 has x = [-1, 0.5], target = 0, hidden preactivations = [-0.125, 0.125].");
+            std::puts("  Each hidden unit is active on one sample. Perturbations stay away from the ReLU kink.");
+            std::printf("  Expected = (mean_loss(theta + step) - mean_loss(theta - step)) / (2 step)\n"
+                        "  Reference uses double precision. Step = %.0e, absolute tolerance = %.0e.\n", step, tolerance);
+            std::puts("  Quantity          Expected        Actual       Abs. error");
+        }
 
         const Parameters params = initial_parameters();
         Parameters gradient(2, 2, 2);
@@ -183,7 +189,7 @@ struct FnnMathChecks {
             const double error = compare(parameter_names[i], expected, actual_gradient[i] / batch.size(), tolerance);
             max_error = std::max(max_error, error);
         }
-        std::printf("  PASS finite differences (maximum absolute gradient error %.3e)\n", max_error);
+        std::printf("PASS  Finite differences (12 gradients, max error %.3e)\n", max_error);
     }
 };
 

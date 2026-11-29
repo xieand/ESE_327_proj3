@@ -35,7 +35,10 @@ from tempfile import NamedTemporaryFile
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "uci"
-SIBLING_CACHES = [ROOT.parent / project / "data" / "raw" for project in ("ESE_327_proj2", "ESE_327_proj1")]
+SIBLING_CACHES = [
+    ROOT.parent / project / "data" / "raw"
+    for project in ("Parallel-Decision-Tree", "FP-growth-CUDA", "ESE_327_proj2", "ESE_327_proj1")
+]
 BASE = "https://archive.ics.uci.edu/static/public"
 
 MUSHROOM_ATTRS = [

@@ -50,6 +50,8 @@ bool parse_number(Args& args, const std::string& name, T& out, F convert) {
     return true;
 }
 
+}  // namespace
+
 std::vector<int32_t> read_fold_ids(const std::string& path, size_t rows, int id_count) {
     std::ifstream file(path);
     if (!file) throw std::runtime_error("cannot open split file: " + path);
@@ -73,6 +75,8 @@ std::vector<int32_t> read_fold_ids(const std::string& path, size_t rows, int id_
     if (ids.size() != rows) throw std::runtime_error("split file row count differs from dataset: " + path);
     return ids;
 }
+
+namespace {
 
 void write_fold_ids(const std::string& path, const std::vector<int32_t>& ids) {
     std::ofstream file(path, std::ios::binary);
@@ -173,7 +177,7 @@ EvalResult run_evaluation(const Dataset& data, const RunOptions& opt, const RunI
                     "\"folds\":%zu,\"seed\":%llu,\"split_source\":\"%s\",\"accuracy\":%.6f,\"accuracy_std\":%.6f,"
                     "\"pooled_accuracy\":%.6f,\"macro_f1\":%.6f,"
                     "\"train_ms\":%.3f,\"predict_ms\":%.3f,\"read_ms\":%.3f,\"peak_host_mb\":%.2f,"
-                    "\"peak_device_mb\":%.2f",
+                    "\"peak_device_mb\":%.6f",
                     json_escape(info.algorithm).c_str(), json_escape(info.device.id).c_str(),
                     json_escape(info.device.name).c_str(), json_escape(info.options).c_str(),
                     json_escape(data.name).c_str(), data.num_rows(), data.num_attrs(), n_classes, split_name,
@@ -206,7 +210,7 @@ EvalResult run_evaluation(const Dataset& data, const RunOptions& opt, const RunI
         std::printf("time train       : %10.3f ms  (mean per fold)\n", train_ms);
         std::printf("time predict     : %10.3f ms  (mean per fold)\n", predict_ms);
         std::printf("peak host memory : %10.2f MB\n", host_mb);
-        if (info.device.peak_bytes) std::printf("peak device mem  : %10.2f MB\n", device_mb);
+        if (info.device.peak_bytes) std::printf("peak device mem  : %10.6f MB\n", device_mb);
     }
     return r;
 }

@@ -33,6 +33,8 @@ if(FNN_ENABLE_CUDA)
   add_executable(fnn_gpu src/fnn_main.cpp)
   target_compile_definitions(fnn_gpu PRIVATE FNN_USE_CUDA)
   target_link_libraries(fnn_gpu PRIVATE ml_fnn_gpu)
+  add_executable(fnn_sweep src/fnn_sweep.cpp)
+  target_link_libraries(fnn_sweep PRIVATE ml_fnn_gpu)
 endif()
 
 include(CTest)

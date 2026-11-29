@@ -28,7 +28,7 @@ test: $(BIN)/test_data_pipeline$(EXE) $(BIN)/test_fnn_cpu$(EXE)
 	$(BIN)/test_data_pipeline$(EXE) data/examples/encoder.csv
 	$(BIN)/test_fnn_cpu$(EXE) data/examples/xor.csv
 
-gpu: $(BIN)/fnn_gpu$(EXE)
+gpu: $(BIN)/fnn_gpu$(EXE) $(BIN)/fnn_sweep$(EXE)
 
 test-gpu: $(BIN)/test_fnn_gpu$(EXE)
 	$(BIN)/test_fnn_gpu$(EXE)
@@ -48,14 +48,17 @@ $(BIN)/fnn_cpu$(EXE): src/fnn_main.cpp src/fnn_cpu.cpp $(COMMON_SRC) $(HEADERS) 
 $(BIN)/test_data_pipeline$(EXE): tests/data_pipeline.cpp $(COMMON_SRC) $(HEADERS) | $(BIN)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -Iinclude $< $(COMMON_SRC) $(LDFLAGS) -o $@
 
-$(BIN)/test_fnn_cpu$(EXE): $(FNN_CHECKS) src/fnn_cpu.cpp $(COMMON_SRC) $(HEADERS) | $(BIN)
+$(BIN)/test_fnn_cpu$(EXE): $(FNN_CHECKS) src/fnn_cpu.cpp $(COMMON_SRC) $(HEADERS) tests/validation_output.h | $(BIN)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -Iinclude $(FNN_CHECKS) src/fnn_cpu.cpp $(COMMON_SRC) $(LDFLAGS) -o $@
 
 $(BIN)/fnn_gpu$(EXE): src/fnn_main.cpp $(GPU_SRC) $(COMMON_SRC) $(HEADERS) | $(BIN)
 	$(NVCC) $(CPPFLAGS) $(NVCCFLAGS) $(ARCH_FLAG) --cudart=shared -Iinclude -DFNN_USE_CUDA $< $(GPU_SRC) $(COMMON_SRC) -lcublas -o $@
 
-$(BIN)/test_fnn_gpu$(EXE): $(GPU_CHECKS) $(GPU_SRC) $(COMMON_SRC) $(HEADERS) | $(BIN)
+$(BIN)/fnn_sweep$(EXE): src/fnn_sweep.cpp $(GPU_SRC) $(COMMON_SRC) $(HEADERS) | $(BIN)
+	$(NVCC) $(CPPFLAGS) $(NVCCFLAGS) $(ARCH_FLAG) --cudart=shared -Iinclude $< $(GPU_SRC) $(COMMON_SRC) -lcublas -o $@
+
+$(BIN)/test_fnn_gpu$(EXE): $(GPU_CHECKS) $(GPU_SRC) $(COMMON_SRC) $(HEADERS) tests/validation_output.h | $(BIN)
 	$(NVCC) $(CPPFLAGS) $(NVCCFLAGS) $(ARCH_FLAG) --cudart=shared -Iinclude -DFNN_NATIVE_CUDA_TEST $(GPU_CHECKS) $(GPU_SRC) $(COMMON_SRC) -lcublas -o $@
 
-$(BIN)/test_fnn_gpu_emu$(EXE): $(GPU_CHECKS) $(GPU_EMU_SRC) src/fnn_gpu_batch.cu $(COMMON_SRC) $(HEADERS) | $(BIN)
+$(BIN)/test_fnn_gpu_emu$(EXE): $(GPU_CHECKS) $(GPU_EMU_SRC) src/fnn_gpu_batch.cu $(COMMON_SRC) $(HEADERS) tests/validation_output.h | $(BIN)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -Iinclude $(GPU_CHECKS) $(GPU_EMU_SRC) $(COMMON_SRC) $(LDFLAGS) -o $@

@@ -1,0 +1,47 @@
+ESE 327 Project 3 native CUDA validation
+GPU: NVIDIA GeForce RTX 3060 Ti (compute capability 8.6), driver 621.40
+Build: Windows x64, CMake 3.31.6-msvc6 + Ninja, Release, MSVC 19.44.35215.0, CUDA 13.5.37
+Configure: cmake -S . -B build/cuda-13.5-rtx3060ti -G Ninja -DFNN_ENABLE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=86 -DCMAKE_BUILD_TYPE=Release
+Build: cmake --build build/cuda-13.5-rtx3060ti --parallel 4
+Tests: ctest --test-dir build/cuda-13.5-rtx3060ti --output-on-failure (4 passed, 0 skipped)
+Parity: build/cuda-13.5-rtx3060ti/test_fnn_gpu.exe --verbose
+
+Native CUDA parity on NVIDIA GeForce RTX 3060 Ti
+Floating-point tolerance 3e-06 absolute + 3e-05 relative
+  uploaded parameters max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+Batch rows 5, shape 3 -> 4 -> 2
+  logits max absolute error 0.000e+00, 5 class predictions match
+  summed cross-entropy CPU 3.93560129 GPU backend 3.93560133
+  summed gradients max absolute errors (W1, b1, W2, b2) 0.000e+00 2.980e-08 0.000e+00 5.960e-08
+  updated parameters max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+PASS  Full batch (max gradient error 5.960e-08)
+Batch rows 1, shape 3 -> 4 -> 2
+  logits max absolute error 0.000e+00, 1 class predictions match
+  summed gradients max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 7.451e-09 0.000e+00
+  updated parameters max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+PASS  Partial final batch (max gradient error 7.451e-09)
+Batch rows 1, shape 3 -> 4 -> 2
+  logits max absolute error 0.000e+00, 1 class predictions match
+  summed cross-entropy CPU 0.693147181 GPU backend 0.693147181
+  summed gradients max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+  updated parameters max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+PASS  Tied logits (max gradient error 0.000e+00)
+Classifier fit and predict with a single epoch and a short final batch
+  5 training-row and 2 held-out class predictions match
+  features CPU 5 GPU backend 5
+  parameters CPU 48 GPU backend 48
+  updates CPU 3 GPU backend 3
+  last_epoch_loss CPU 1.26357342 GPU backend 1.26357344
+PASS  Classifier predictions and refit
+FNN CUDA parity checks passed
+
+Memory check: compute-sanitizer --tool memcheck --leak-check full --error-exitcode 1 build/cuda-13.5-rtx3060ti/test_fnn_gpu.exe
+========= LEAK SUMMARY: 0 bytes leaked in 0 allocations
+========= ERROR SUMMARY: 0 errors
+
+CLI smoke test
+build/cuda-13.5-rtx3060ti/fnn_cpu.exe data/examples/buys_computer.csv --folds 3 --seed 327 --hidden 8 --lr 0.05 --batch-size 4 --epochs 20 --json --dump-folds build/cuda-13.5-rtx3060ti/buys_computer.folds --predictions build/cuda-13.5-rtx3060ti/buys_computer.cpu.predictions
+build/cuda-13.5-rtx3060ti/fnn_gpu.exe data/examples/buys_computer.csv --folds 3 --seed 327 --hidden 8 --lr 0.05 --batch-size 4 --epochs 20 --json --load-folds build/cuda-13.5-rtx3060ti/buys_computer.folds --predictions build/cuda-13.5-rtx3060ti/buys_computer.gpu.predictions
+Identical CPU and GPU predictions: 14/14
+Prediction files SHA-256: c2f4ea08d18a7380d81efe49ce158344ca0346218cc7fe83a5480c9a6be8344f
+CPU and GPU pooled accuracy 0.642857, macro-F1 0.625668, mean updates per fold 60, last epoch loss 0.323114

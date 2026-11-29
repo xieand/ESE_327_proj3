@@ -19,11 +19,6 @@
 namespace ml {
 namespace fnn_gpu_detail {
 
-struct Allocations {
-    size_t& peak;
-    size_t bytes = 0;
-};
-
 #if defined(FNN_CUDA_EMULATION)
 #define FNN_GPU_KERNEL
 #define FNN_GPU_DEVICE
@@ -64,19 +59,18 @@ unsigned blocks_for(size_t count) {
 template <typename T>
 class Buffer {
 public:
-    Buffer(size_t count, Allocations& allocations) : count_(count) {
+    Buffer(size_t count, FnnDeviceMemory& memory) : count_(count), memory_(memory) {
         if (count > std::numeric_limits<size_t>::max() / sizeof(T)) {
             throw std::length_error("CUDA buffer size overflow");
         }
         const size_t bytes = count * sizeof(T);
 #ifdef FNN_CUDA_EMULATION
-        (void)allocations;
         (void)bytes;
         data_ = new T[count];
 #else
         check_cuda(cudaMalloc(reinterpret_cast<void**>(&data_), bytes), "allocate CUDA batch buffer");
-        allocations.bytes += bytes;
-        allocations.peak = std::max(allocations.peak, allocations.bytes);
+        memory_.current_bytes += bytes;
+        memory_.peak_bytes = std::max(memory_.peak_bytes, memory_.current_bytes);
 #endif
     }
 
@@ -85,6 +79,7 @@ public:
         delete[] data_;
 #else
         cudaFree(data_);
+        memory_.current_bytes -= count_ * sizeof(T);
 #endif
     }
 
@@ -116,6 +111,7 @@ public:
 private:
     T* data_ = nullptr;
     size_t count_;
+    FnnDeviceMemory& memory_;
 };
 
 enum class Transpose { no, yes };
@@ -294,7 +290,7 @@ FNN_GPU_KERNEL void argmax_rows(size_t rows, int classes, const float* logits, i
 struct ParameterBuffers {
     Buffer<float> input_weights, hidden_bias, output_weights, output_bias;
 
-    ParameterBuffers(int inputs, int hidden, int classes, Allocations& allocations)
+    ParameterBuffers(int inputs, int hidden, int classes, FnnDeviceMemory& allocations)
         : input_weights(static_cast<size_t>(inputs) * hidden, allocations),
           hidden_bias(hidden, allocations),
           output_weights(static_cast<size_t>(hidden) * classes, allocations),
@@ -330,7 +326,6 @@ struct FnnGpuBatch::Impl {
     int rows = 0;
     bool initialized = false;
     bool gradient_ready = false;
-    Allocations allocations;
     Blas blas;
     ParameterBuffers weights, gradients;
     Buffer<float> x, activation, z, dz, dh;
@@ -339,8 +334,8 @@ struct FnnGpuBatch::Impl {
     Buffer<unsigned> status;
     std::vector<double> host_losses;
 
-    Impl(int inputs, int hidden, int classes, int capacity, size_t& peak_bytes)
-        : inputs(inputs), hidden(hidden), classes(classes), capacity(capacity), allocations{peak_bytes}, blas(),
+    Impl(int inputs, int hidden, int classes, int capacity, FnnDeviceMemory& allocations)
+        : inputs(inputs), hidden(hidden), classes(classes), capacity(capacity),
           weights(inputs, hidden, classes, allocations), gradients(inputs, hidden, classes, allocations),
           x(static_cast<size_t>(capacity) * inputs, allocations),
           activation(static_cast<size_t>(capacity) * hidden, allocations),
@@ -370,11 +365,11 @@ struct FnnGpuBatch::Impl {
     }
 };
 
-FnnGpuBatch::FnnGpuBatch(int inputs, int hidden, int classes, int capacity, size_t& peak_bytes) {
+FnnGpuBatch::FnnGpuBatch(int inputs, int hidden, int classes, int capacity, FnnDeviceMemory& memory) {
     if (inputs <= 0 || hidden <= 0 || classes <= 0 || capacity <= 0) {
         throw std::invalid_argument("CUDA batch dimensions must be positive");
     }
-    impl_ = std::make_unique<Impl>(inputs, hidden, classes, capacity, peak_bytes);
+    impl_ = std::make_unique<Impl>(inputs, hidden, classes, capacity, memory);
 }
 
 FnnGpuBatch::~FnnGpuBatch() = default;
@@ -400,6 +395,8 @@ void FnnGpuBatch::forward(const float* host_dense, int rows) {
     auto& work = *impl_;
     if (!work.initialized) throw std::logic_error("set CUDA batch parameters first");
     if (rows <= 0 || rows > work.capacity) throw std::invalid_argument("CUDA batch row count exceeds capacity");
+    work.rows = 0;
+    work.gradient_ready = false;
     work.x.upload(host_dense, static_cast<size_t>(rows) * work.inputs);
     work.blas.multiply(Transpose::no, Transpose::no, rows, work.hidden, work.inputs,
                        work.x.data(), work.weights.input_weights.data(), work.activation.data());
@@ -410,12 +407,12 @@ void FnnGpuBatch::forward(const float* host_dense, int rows) {
     FNN_GPU_LAUNCH(add_output_bias, static_cast<size_t>(rows) * work.classes, work.classes,
                    work.weights.output_bias.data(), work.z.data(), work.status.data());
     work.rows = rows;
-    work.gradient_ready = false;
 }
 
 double FnnGpuBatch::backward(const int32_t* host_targets, bool measure_loss) {
     auto& work = *impl_;
     work.require_forward();
+    work.gradient_ready = false;
     work.targets.upload(host_targets, work.rows);
     FNN_GPU_LAUNCH(softmax_delta, static_cast<size_t>(work.rows), work.classes, work.z.data(),
                    work.targets.data(), work.dz.data(), measure_loss ? work.losses.data() : nullptr,
@@ -433,18 +430,22 @@ double FnnGpuBatch::backward(const int32_t* host_targets, bool measure_loss) {
                    work.gradients.output_bias.data());
     FNN_GPU_LAUNCH(bias_gradient, static_cast<size_t>(work.hidden), work.rows, work.dh.data(),
                    work.gradients.hidden_bias.data());
+    double loss = 0;
+    if (measure_loss) {
+        work.losses.download(work.host_losses.data(), work.rows);
+        work.check_status();
+        loss = std::accumulate(work.host_losses.begin(), work.host_losses.begin() + work.rows, 0.0);
+    }
     work.gradient_ready = true;
-
-    if (!measure_loss) return 0.0;
-    work.losses.download(work.host_losses.data(), work.rows);
-    work.check_status();
-    return std::accumulate(work.host_losses.begin(), work.host_losses.begin() + work.rows, 0.0);
+    return loss;
 }
 
 void FnnGpuBatch::apply_gradient(double learning_rate) {
     auto& work = *impl_;
     if (!work.gradient_ready) throw std::logic_error("compute CUDA batch gradients first");
     const double step = learning_rate / work.rows;
+    work.rows = 0;
+    work.gradient_ready = false;
     const auto update = [&](Buffer<float>& parameters, const Buffer<float>& gradient) {
         FNN_GPU_LAUNCH(sgd_update, parameters.size(), step, gradient.data(),
                        parameters.data(), work.status.data());
@@ -453,7 +454,6 @@ void FnnGpuBatch::apply_gradient(double learning_rate) {
     update(work.weights.hidden_bias, work.gradients.hidden_bias);
     update(work.weights.output_weights, work.gradients.output_weights);
     update(work.weights.output_bias, work.gradients.output_bias);
-    work.gradient_ready = false;
 }
 
 std::vector<float> FnnGpuBatch::logits() const {

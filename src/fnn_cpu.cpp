@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <numeric>
 #include <stdexcept>
 #include <utility>
 
@@ -55,7 +54,7 @@ void FnnCpu::forward(const Parameters& params, const int32_t* indices, const flo
 }
 
 // Reuse the logits buffer for dL/d(logits) = softmax(logits) - one_hot(target).
-double FnnCpu::softmax_loss_and_delta(std::vector<float>& logits, int32_t target) {
+double FnnCpu::softmax_loss_and_delta(std::vector<float>& logits, int32_t target, bool measure_loss) {
     const float max_logit = *std::max_element(logits.begin(), logits.end());
     const double shifted_target = static_cast<double>(logits[target]) - max_logit;
     double sum = 0;
@@ -67,7 +66,7 @@ double FnnCpu::softmax_loss_and_delta(std::vector<float>& logits, int32_t target
         delta = static_cast<float>(delta / sum);
     }
     logits[target] -= 1.0f;
-    return std::log(sum) - shifted_target;
+    return measure_loss ? std::log(sum) - shifted_target : 0.0;
 }
 
 void FnnCpu::accumulate_gradient(const Parameters& params, const int32_t* indices, const float* values,
@@ -112,8 +111,7 @@ void FnnCpu::fit(const Dataset& train) {
     const size_t rows = train.num_rows();
     const size_t attributes = train.num_attrs();
     const size_t classes = train.num_classes();
-    if (rows == 0 || attributes == 0 || classes == 0)
-        throw std::invalid_argument("FNN training requires rows, features, and class labels");
+    validate_fnn_training_data(train);
 
     Encoder encoder;
     encoder.fit(train);
@@ -127,37 +125,26 @@ void FnnCpu::fit(const Dataset& train) {
     Parameters gradient(inputs, width, classes);
     Rng batch_rng = initialize_fnn_parameters(params, options_.seed);
 
-    std::vector<size_t> order(rows);
-    std::iota(order.begin(), order.end(), size_t{0});
     std::vector<float> hidden(width), hidden_delta(width), logits(classes);
-    size_t updates = 0;
-    double epoch_loss = 0;
-    for (int epoch = 0; epoch < options_.epochs; ++epoch) {
-        batch_rng.shuffle(order);
-        epoch_loss = 0;
-        for (size_t start = 0; start < rows;) {
-            const size_t batch = std::min(static_cast<size_t>(options_.batch_size), rows - start);
-            gradient.clear();
-            for (size_t i = start; i < start + batch; ++i) {
-                const size_t row = order[i];
-                const size_t offset = row * attributes;
-                forward(params, indices.data() + offset, values.data() + offset, attributes, hidden, logits);
-                epoch_loss += softmax_loss_and_delta(logits, train.y[row]);
-                accumulate_gradient(params, indices.data() + offset, values.data() + offset,
-                                    attributes, hidden, logits, hidden_delta, gradient);
-            }
-
-            // Normalize by the rows in this batch, including the final short batch.
-            apply_batch_gradient(params, gradient, options_.learning_rate, batch);
-            ++updates;
-            start += batch;
+    auto step = [&](const size_t* batch_rows, int count, bool measure_loss) {
+        gradient.clear();
+        double loss = 0;
+        for (int i = 0; i < count; ++i) {
+            const size_t row = batch_rows[i];
+            const size_t offset = row * attributes;
+            forward(params, indices.data() + offset, values.data() + offset, attributes, hidden, logits);
+            loss += softmax_loss_and_delta(logits, train.y[row], measure_loss);
+            accumulate_gradient(params, indices.data() + offset, values.data() + offset,
+                                attributes, hidden, logits, hidden_delta, gradient);
         }
-    }
+        apply_batch_gradient(params, gradient, options_.learning_rate, count);
+        return loss;
+    };
+    const auto stats = train_fnn_batches(rows, options_, batch_rng, step);
 
     encoder_ = std::move(encoder);
     params_ = std::move(params);
-    updates_ = updates;
-    last_epoch_loss_ = epoch_loss / rows;
+    stats_ = stats;
 }
 
 std::vector<int32_t> FnnCpu::predict(const Dataset& test) {
@@ -180,7 +167,7 @@ std::vector<int32_t> FnnCpu::predict(const Dataset& test) {
 
 std::vector<std::pair<std::string, double>> FnnCpu::info() const {
     return {{"features", encoder_.num_features()}, {"parameters", static_cast<double>(params_.count())},
-            {"updates", static_cast<double>(updates_)}, {"last_epoch_loss", last_epoch_loss_}};
+            {"updates", static_cast<double>(stats_.updates)}, {"last_epoch_loss", stats_.last_epoch_loss}};
 }
 
 }  // namespace ml
