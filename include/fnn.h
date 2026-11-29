@@ -2,6 +2,7 @@
 
 #include "encode.h"
 #include "eval.h"
+#include "util.h"
 
 namespace ml {
 
@@ -12,6 +13,21 @@ struct FnnOptions {
     int epochs = 20;
     uint64_t seed = 327;
 };
+
+// Row-major matrices with shapes inputs x hidden and hidden x classes.
+struct FnnParameters {
+    std::vector<float> input_weights, hidden_bias;
+    std::vector<float> output_weights, output_bias;
+
+    FnnParameters() = default;
+    FnnParameters(size_t inputs, size_t hidden, size_t classes);
+    void clear();
+    size_t count() const;
+};
+
+void validate_fnn_options(const FnnOptions& options);
+// Initialize weights and return the separate, deterministically seeded batch RNG.
+Rng initialize_fnn_parameters(FnnParameters& params, uint64_t seed);
 
 class FnnCpu final : public Classifier {
 public:
@@ -25,16 +41,9 @@ public:
 private:
     friend struct FnnMathChecks;
     friend struct FnnTrainingChecks;
+    friend struct FnnCudaChecks;
 
-    // Row-major weight matrices with shapes inputs x hidden and hidden x classes.
-    struct Parameters {
-        std::vector<float> input_weights, hidden_bias;
-        std::vector<float> output_weights, output_bias;
-
-        Parameters() = default;
-        Parameters(size_t inputs, size_t hidden, size_t classes);
-        void clear();
-    };
+    using Parameters = FnnParameters;
 
     static void forward(const Parameters& params, const int32_t* indices, const float* values,
                         size_t attributes, std::vector<float>& hidden, std::vector<float>& logits);

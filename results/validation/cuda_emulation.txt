@@ -1,0 +1,30 @@
+ESE 327 Project 3 CUDA parity under serial host emulation
+Compiler: g++.exe (Rev2, Built by MSYS2 project) 14.2.0
+Build flags: -O3 -std=c++17 -Wall -Wextra (Windows MinGW)
+Command: mingw32-make test-gpu-emu
+
+CUDA parity using serial host emulation
+Floating-point tolerance 3e-06 absolute + 3e-05 relative
+  uploaded parameters max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+Batch rows 5, shape 3 -> 4 -> 2
+  logits max absolute error 0.000e+00, 5 class predictions match
+  summed cross-entropy CPU 3.93560129 GPU backend 3.93560129
+  summed gradients max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+  updated parameters max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+Batch rows 1, shape 3 -> 4 -> 2
+  logits max absolute error 0.000e+00, 1 class predictions match
+  summed gradients max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 7.451e-09 0.000e+00
+  updated parameters max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+Large tied logits
+Batch rows 1, shape 3 -> 4 -> 2
+  logits max absolute error 0.000e+00, 1 class predictions match
+  summed cross-entropy CPU 0.693147181 GPU backend 0.693147181
+  summed gradients max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+  updated parameters max absolute errors (W1, b1, W2, b2) 0.000e+00 0.000e+00 0.000e+00 0.000e+00
+Classifier fit and predict with a single epoch and a short final batch
+  5 training-row and 2 held-out class predictions match
+  features CPU 5 GPU backend 5
+  parameters CPU 48 GPU backend 48
+  updates CPU 3 GPU backend 3
+  last_epoch_loss CPU 1.26357342 GPU backend 1.26357343
+FNN CUDA parity checks passed

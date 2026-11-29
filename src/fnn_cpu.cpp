@@ -7,16 +7,8 @@
 #include <stdexcept>
 #include <utility>
 
-#include "util.h"
-
 namespace ml {
 namespace {
-
-void initialize_weights(std::vector<float>& weights, double bound, Rng& rng) {
-    for (float& weight : weights) {
-        weight = static_cast<float>((2.0 * rng.uniform() - 1.0) * bound);
-    }
-}
 
 void sgd_update(std::vector<float>& weights, const std::vector<float>& gradient, double step) {
     for (size_t i = 0; i < weights.size(); ++i) {
@@ -31,22 +23,7 @@ void sgd_update(std::vector<float>& weights, const std::vector<float>& gradient,
 }  // namespace
 
 FnnCpu::FnnCpu(FnnOptions options) : options_(options) {
-    if (options.hidden < 1) throw std::invalid_argument("--hidden must be positive");
-    if (!(options.learning_rate > 0) || !std::isfinite(options.learning_rate))
-        throw std::invalid_argument("--lr must be finite and positive");
-    if (options.batch_size < 1) throw std::invalid_argument("--batch-size must be positive");
-    if (options.epochs < 1) throw std::invalid_argument("--epochs must be positive");
-}
-
-FnnCpu::Parameters::Parameters(size_t inputs, size_t hidden, size_t classes)
-    : input_weights(inputs * hidden), hidden_bias(hidden),
-      output_weights(hidden * classes), output_bias(classes) {}
-
-void FnnCpu::Parameters::clear() {
-    std::fill(input_weights.begin(), input_weights.end(), 0.0f);
-    std::fill(hidden_bias.begin(), hidden_bias.end(), 0.0f);
-    std::fill(output_weights.begin(), output_weights.end(), 0.0f);
-    std::fill(output_bias.begin(), output_bias.end(), 0.0f);
+    validate_fnn_options(options);
 }
 
 void FnnCpu::forward(const Parameters& params, const int32_t* indices, const float* values,
@@ -148,10 +125,7 @@ void FnnCpu::fit(const Dataset& train) {
     const size_t width = options_.hidden;
     Parameters params(inputs, width, classes);
     Parameters gradient(inputs, width, classes);
-    Rng init_rng(options_.seed);
-    Rng batch_rng(init_rng.next());
-    initialize_weights(params.input_weights, std::sqrt(6.0 / inputs), init_rng);
-    initialize_weights(params.output_weights, std::sqrt(6.0 / (width + classes)), init_rng);
+    Rng batch_rng = initialize_fnn_parameters(params, options_.seed);
 
     std::vector<size_t> order(rows);
     std::iota(order.begin(), order.end(), size_t{0});
@@ -205,9 +179,7 @@ std::vector<int32_t> FnnCpu::predict(const Dataset& test) {
 }
 
 std::vector<std::pair<std::string, double>> FnnCpu::info() const {
-    const size_t parameters = params_.input_weights.size() + params_.hidden_bias.size() +
-                              params_.output_weights.size() + params_.output_bias.size();
-    return {{"features", encoder_.num_features()}, {"parameters", static_cast<double>(parameters)},
+    return {{"features", encoder_.num_features()}, {"parameters", static_cast<double>(params_.count())},
             {"updates", static_cast<double>(updates_)}, {"last_epoch_loss", last_epoch_loss_}};
 }
 

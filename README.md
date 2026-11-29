@@ -73,6 +73,31 @@ Run `make test` on Linux or `mingw32-make test` on Windows. In a CMake build, `c
 
 The [CPU validation log](results/validation/cpu_checks.txt) records inputs, expected and actual values, and tolerances for the report.
 
+## Build and check the CUDA backend
+
+`fnn_gpu` uses cuBLAS SGEMM for the forward and backward matrix products. CUDA kernels handle biases, ReLU, softmax cross-entropy, SGD, and predictions. The trained parameters and work buffers stay on the device. The host expands one mini-batch at a time from the compact encoded rows. `peak_device_mb` counts the backend's explicit device allocations.
+
+Run the small host-emulation check with `make test-gpu-emu` on Linux or `mingw32-make test-gpu-emu` on Windows. It compares the CUDA batch math and one tiny fit against the CPU reference. CTest registers this check as `fnn_gpu_emulation`.
+See the [host parity log](results/validation/cuda_emulation.txt) for the observed values.
+
+On the Jetson Orin Nano used in Projects 1 and 2, build the native classifier and run the same small check with a C++17-capable CUDA Toolkit. [NVIDIA compute capability table](https://developer.nvidia.com/cuda/gpus)
+
+```sh
+make gpu test-gpu CUDA_ARCH=sm_87
+```
+
+The original Jetson Nano on JetPack 4.6 ships CUDA 10.2, whose compiler options stop at C++14. This project’s CUDA build requires C++17. [JetPack 4.6](https://developer.nvidia.com/embedded/jetpack-sdk-46) · [CUDA 10.2 compiler options](https://docs.nvidia.com/cuda/archive/10.2/cuda-compiler-driver-nvcc/index.html#std-cxx03-cxx11-cxx14-std)
+
+For CMake, enable `FNN_ENABLE_CUDA` and select the compute capability of the hardware. On Windows, configure from the x64 Visual Studio developer prompt with the CUDA Toolkit installed. This example targets Orin's compute capability 8.7.
+
+```sh
+cmake -S . -B build/cuda -DFNN_ENABLE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=87 -DCMAKE_BUILD_TYPE=Release
+cmake --build build/cuda --config Release
+ctest --test-dir build/cuda -C Release --output-on-failure -R fnn_gpu_native
+```
+
+`fnn_gpu` accepts the same dataset, split files, and training options as `fnn_cpu`. The native CTest check reports a skip when CUDA hardware or its driver is unavailable.
+
 ## Feature encoding
 
 The loader separates `class` labels from `num` and `cat` attributes. Fit `ml::Encoder` on each training subset, then use that instance to transform both the training and test rows.

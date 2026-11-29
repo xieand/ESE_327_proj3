@@ -9,6 +9,11 @@
 #include "runner.h"
 #include "util.h"
 
+#ifdef FNN_USE_CUDA
+#include "fnn_gpu.h"
+#include "fnn_gpu_batch.h"
+#endif
+
 int main(int argc, char** argv) {
     try {
         ml::Args args(argc, argv);
@@ -45,7 +50,13 @@ int main(int argc, char** argv) {
         description << "hidden=" << model.hidden << " lr=" << model.learning_rate
                     << " batch_size=" << model.batch_size << " epochs=" << model.epochs;
         info.options = description.str();
+#ifdef FNN_USE_CUDA
+        size_t peak_device_bytes = 0;
+        info.device = {"gpu", ml::fnn_gpu_device_name(), &peak_device_bytes};
+        ml::run_evaluation(data, run, info, [&] { return std::make_unique<ml::FnnGpu>(model, peak_device_bytes); });
+#else
         ml::run_evaluation(data, run, info, [model] { return std::make_unique<ml::FnnCpu>(model); });
+#endif
     } catch (const std::exception& e) {
         std::fprintf(stderr, "error: %s\n", e.what());
         return 1;
