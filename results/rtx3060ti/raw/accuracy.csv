@@ -1,0 +1,66 @@
+dataset,classifier,accuracy,pooled_accuracy,macro_f1
+votes,FNN (CUDA),0.954123,0.954023,0.951512
+votes,Decision tree (gain),0.931078,0.931034,0.928021
+votes,Naive Bayes,0.901216,0.901149,0.897321
+votes,kNN (k=5),0.924154,0.924138,0.9212
+votes,Logistic regression,0.963214,0.963218,0.961294
+tictactoe,FNN (CUDA),0.9812061403508772,0.9812108559498957,0.9790448414145096
+tictactoe,Decision tree (gain),0.862182,0.862213,0.847232
+tictactoe,Naive Bayes,0.695077,0.695198,0.633147
+tictactoe,kNN (k=5),0.985395,0.985386,0.983702
+tictactoe,Logistic regression,0.983311,0.983299,0.981345
+splice,FNN (CUDA),0.947335,0.947335,0.941502
+splice,Decision tree (gain),0.912226,0.912226,0.903352
+splice,Naive Bayes,0.953918,0.953918,0.949084
+splice,kNN (k=5),0.797806,0.797806,0.798058
+splice,Logistic regression,0.945768,0.945768,0.93951
+chess,FNN (CUDA),0.972177,0.972153,0.972019
+chess,Decision tree (gain),0.997182,0.997184,0.997178
+chess,Naive Bayes,0.877014,0.877034,0.876611
+chess,kNN (k=5),0.962763,0.962766,0.9626
+chess,Logistic regression,0.969342,0.969337,0.969286
+mushroom,FNN (CUDA),1.0,1.0,1.0
+mushroom,Decision tree (gain),1.0,1.0,1.0
+mushroom,Naive Bayes,0.954578,0.954579,0.954317
+mushroom,kNN (k=5),1.0,1.0,1.0
+mushroom,Logistic regression,1.0,1.0,1.0
+nursery,FNN (CUDA),0.998148,0.998148,0.79373
+nursery,Decision tree (gain),0.988503,0.988503,0.769693
+nursery,Naive Bayes,0.902006,0.902006,0.566178
+nursery,kNN (k=5),0.980556,0.980556,0.707216
+nursery,Logistic regression,0.924923,0.924923,0.707873
+letter,FNN (CUDA),0.9322,0.9322,0.9319896119633584
+letter,Decision tree (gain),0.8816,0.8816,0.881378
+letter,Naive Bayes,0.64195,0.64195,0.637425
+letter,kNN (k=5),0.95425,0.95425,0.954065
+letter,Logistic regression,0.7731,0.7731,0.770767
+krkopt,FNN (CUDA),0.568894,0.568898,0.500323
+krkopt,Decision tree (gain),0.727901,0.727901,0.682303
+krkopt,Naive Bayes,0.246578,0.246578,0.24068
+krkopt,kNN (k=5),0.576597,0.576597,0.491528
+krkopt,Logistic regression,0.326846,0.326846,0.307125
+adult,FNN (CUDA),0.855923,0.855923,0.793091
+adult,Decision tree (gain),0.817411,0.817411,0.744008
+adult,Naive Bayes,0.832132,0.832132,0.744137
+adult,kNN (k=5),0.827956,0.827955,0.749155
+adult,Logistic regression,0.851972,0.851972,0.782454
+connect4,FNN (CUDA),0.778022,0.778024,0.617459
+connect4,Decision tree (gain),0.757568,0.757568,0.608405
+connect4,Naive Bayes,0.721509,0.721509,0.482619
+connect4,kNN (k=5),0.809183,0.809183,0.575332
+connect4,Logistic regression,0.757449,0.757449,0.500951
+census,FNN (CUDA),0.955227,0.955227,0.76233
+census,Decision tree (gain),0.934679,0.934679,0.711322
+census,Naive Bayes,0.85499,0.85499,0.665623
+census,kNN (k=5),0.943767,0.943767,0.695153
+census,Logistic regression,0.952488,0.952488,0.739961
+covertype,FNN (CUDA),0.8381955560145264,0.8381955560145264,0.7405328610783216
+covertype,Decision tree (gain),0.951808,0.951808,0.919483
+covertype,Naive Bayes,0.658474,0.658474,0.526758
+covertype,kNN (k=5),0.940053,0.940053,0.896133
+covertype,Logistic regression,0.724566,0.724566,0.525429
+poker,FNN (CUDA),0.528204,0.528204,0.277387
+poker,Decision tree (gain),0.518624,0.518624,0.229719
+poker,Naive Bayes,0.501161,0.501161,0.074189
+poker,kNN (k=5),0.535229,0.535229,0.241022
+poker,Logistic regression,0.501161,0.501161,0.074189

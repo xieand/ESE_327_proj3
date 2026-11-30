@@ -1,0 +1,6 @@
+classifier,accuracy,pooled_accuracy,macro_f1
+FNN (CUDA),0.9322,0.9322,0.9319896119633584
+Decision tree (gain),0.8816,0.8816,0.881378
+Naive Bayes,0.64195,0.64195,0.637425
+kNN (k=5),0.95425,0.95425,0.954065
+Logistic regression,0.7731,0.7731,0.770767

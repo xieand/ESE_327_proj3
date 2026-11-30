@@ -1,0 +1,2 @@
+fold,hidden,lr,batch_size,epochs,validation_accuracy,validation_loss,test_rows,test_correct,device_name,confusion,table_sha256,split_sha256
+1,128,0.05,32,19,0.844868141745,0.373217072209,58101,48700,NVIDIA GeForce RTX 3060 Ti,"[461, 367, 77, 0, 39, 5, 0, 114, 24042, 3587, 13, 421, 152, 1, 17, 2671, 18379, 109, 4, 4, 0, 0, 23, 542, 1486, 0, 0, 0, 8, 85, 3, 0, 3362, 93, 24, 4, 112, 11, 0, 789, 802, 19, 0, 0, 0, 0, 100, 7, 168]",0adce96872e004acf8091407978f103f258f21e9dc802bff1731b38266de7080,b8f7755b5546c786b8158a91dfb4771b7360750a036563d08c630807dd6826b4

@@ -1,0 +1,34 @@
+{
+  "utc": "2026-11-30T01:18:11.502998+00:00",
+  "target": "desktop",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12400F",
+  "compilers": {
+    "CXX": {
+      "ID": "MSVC",
+      "VERSION": "19.44.35215.0"
+    },
+    "CUDA": {
+      "ID": "NVIDIA",
+      "VERSION": "13.5.37"
+    }
+  },
+  "cmake": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CUDA_ARCHITECTURES": "86",
+    "CMAKE_CUDA_FLAGS": "-D_WINDOWS -Xcompiler=\" /GR /EHsc\"",
+    "CMAKE_CUDA_FLAGS_RELEASE": "-Xcompiler=\"-O2 -Ob2\" -DNDEBUG",
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /GR /EHsc",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_GENERATOR": "Ninja"
+  },
+  "repeats": 3,
+  "seed": 327,
+  "hidden": 128,
+  "learning_rate": 0.1,
+  "epochs": 5,
+  "primary_batch_size": 128,
+  "cv_test_fold": 0,
+  "nvidia_smi": "NVIDIA GeForce RTX 3060 Ti, 621.40, 8.6",
+  "gpu": "NVIDIA GeForce RTX 3060 Ti"
+}

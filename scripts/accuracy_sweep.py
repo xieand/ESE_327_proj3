@@ -8,10 +8,15 @@ import os
 from pathlib import Path
 import statistics
 import subprocess
+from contextlib import ExitStack
 from tempfile import TemporaryDirectory
 
-from fetch_uci import ROOT
+from fetch_uci import ROOT, staged_file
 from make_splits import HOLDOUT
+
+MACHINE_DIR = ROOT / "results" / "rtx3060ti"
+ACCURACY_DIR = MACHINE_DIR / "raw"
+SWEEP_DIR = ACCURACY_DIR / "sweeps"
 
 BASELINES = {
     "Decision tree (gain)": ("dtree", ["--measure", "gain"]),
@@ -31,6 +36,20 @@ def write_csv(path, rows):
         writer = csv.DictWriter(file, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+
+
+def baseline_scores(directory, dataset, table, saved_ids, work):
+    split_args = ["--holdout", HOLDOUT[dataset]] if dataset in HOLDOUT else ["--folds", "10"]
+    ext = ".exe" if os.name == "nt" else ""
+    scores = []
+    for name, (algorithm, options) in BASELINES.items():
+        exe = directory.resolve() / (algorithm + "_cpu" + ext)
+        ids = work / (algorithm + ".folds")
+        report = run_json([exe, table, "--seed", "327", *split_args, *options, "--json", "--dump-folds", ids])
+        if ids.read_text().splitlines() != saved_ids:
+            raise ValueError(f"{dataset}: {name} used different split assignments")
+        scores.append({"classifier": name, **{k: report[k] for k in ("accuracy", "pooled_accuracy", "macro_f1")}})
+    return scores
 
 
 def pooled_scores(folds):
@@ -63,20 +82,12 @@ def main():
     split = ROOT / "data" / "splits" / (args.dataset + ".folds")
     is_holdout = args.dataset in HOLDOUT
     count = 2 if is_holdout else 10
-    baseline_split = ["--holdout", HOLDOUT[args.dataset]] if is_holdout else ["--folds", "10"]
     saved_ids = split.read_text().splitlines()
-    out = ROOT / "results" / "accuracy" / args.dataset
+    out = SWEEP_DIR / args.dataset
     out.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out) as workdir:
         work = Path(workdir)
-        scores = []
-        for name, (algorithm, options) in BASELINES.items():
-            exe = args.baseline_dir.resolve() / (algorithm + "_cpu" + ext)
-            ids = work / (algorithm + ".folds")
-            report = run_json([exe, table, "--seed", "327", *baseline_split, *options, "--json", "--dump-folds", ids])
-            if ids.read_text().splitlines() != saved_ids:
-                raise ValueError(f"{name} used different split assignments")
-            scores.append({"classifier": name, **{k: report[k] for k in ("accuracy", "pooled_accuracy", "macro_f1")}})
+        scores = baseline_scores(args.baseline_dir, args.dataset, table, saved_ids, work)
         folds, epochs = [], []
         for fold in ([1] if is_holdout else range(count)):
             print(f"{args.dataset}: tuning outer fold {fold}", flush=True)
@@ -90,26 +101,18 @@ def main():
             folds.append(row)
             epochs.extend(history)
         scores.insert(0, {"classifier": "FNN (CUDA)", **pooled_scores(folds)})
-        write_csv(work / "epochs.csv", epochs)
-        write_csv(work / "folds.csv", [{**r, "confusion": json.dumps(r["confusion"])} for r in folds])
-        write_csv(work / "comparison.csv", scores)
-        protocol = f"{HOLDOUT[args.dataset]} test fraction" if is_holdout else "10 stratified outer folds"
-        lines = [f"# {args.dataset} accuracy", "",
-                 f"{len(saved_ids):,} records, {protocol}, seed 327. FNN ran on {folds[0]['device_name']}.", "",
-                 "| Classifier | Mean fold accuracy | Pooled macro-F1 |", "|---|---:|---:|"]
-        lines.extend(f"| {r['classifier']} | {r['accuracy']:.2%} | {r['macro_f1']:.4f} |" for r in scores)
-        lines += ["", "Each outer training set supplied a stratified 20% validation split (seed 328). "
-                  "All 27 FNN configurations ran for 20 epochs. Validation accuracy selected the configuration "
-                  "and epoch, with lower validation cross-entropy breaking ties. Each winner was refit on "
-                  "the full outer training set. All four baseline fold assignments matched the saved IDs.",
-                  "", "[Epoch history](epochs.csv) · [Selected settings by fold](folds.csv) · "
-                  "[Comparison CSV](comparison.csv)", "",
-                  f"Input CSV SHA-256 `{hashlib.sha256(table.read_bytes()).hexdigest()}`", "",
-                  f"Split file SHA-256 `{hashlib.sha256(split.read_bytes()).hexdigest()}`"]
-        (work / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-        for filename in ("epochs.csv", "folds.csv", "comparison.csv", "summary.md"):
-            (work / filename).replace(out / filename)
-    print(out / "summary.md")
+        hashes = {"table_sha256": hashlib.sha256(table.read_bytes()).hexdigest(),
+                  "split_sha256": hashlib.sha256(split.read_bytes()).hexdigest()}
+        # Stage published files alongside their destinations so they inherit the
+        # workspace permissions. The temporary work directory is private on Windows.
+        with ExitStack() as staged:
+            write_csv(staged.enter_context(staged_file(out / "epochs.csv")), epochs)
+            write_csv(staged.enter_context(staged_file(out / "folds.csv")),
+                      [{**r, "confusion": json.dumps(r["confusion"]), **hashes} for r in folds])
+            write_csv(staged.enter_context(staged_file(out / "comparison.csv")), scores)
+    for r in scores:
+        print(f"{r['classifier']:22s} {r['accuracy']:.2%}  macro-F1 {r['macro_f1']:.4f}")
+    print(out)
 
 
 if __name__ == "__main__":

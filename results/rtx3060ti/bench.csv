@@ -1,0 +1,100 @@
+dataset,records,attributes,classes,experiment,config,classifier,device,split,folds,hidden,lr,batch_size,epochs,train_rows,test_rows,updates,repeats,accuracy,pooled_accuracy,macro_f1,train_ms,predict_ms,read_ms,peak_host_mb,peak_device_mb,peak_board_mb,device_name
+votes,435,16,2,accuracy,fnn,FNN,gpu,kfold,10,128,0.1,32,20,,,,,0.954123,0.954023,0.951512,,,,,,,NVIDIA GeForce RTX 3060 Ti
+votes,435,16,2,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.931078,0.931034,0.928021,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+votes,435,16,2,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.901216,0.901149,0.897321,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+votes,435,16,2,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.924154,0.924138,0.9212,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+votes,435,16,2,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.963214,0.963218,0.961294,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+votes,435,16,2,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,391,44,20,3,0.886364,0.886364,0.878788,4.636,0.049,0.37,5.11,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+votes,435,16,2,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,391,44,20,3,0.886364,0.886364,0.878788,7.964,0.083,0.358,393.61,0.225605,,NVIDIA GeForce RTX 3060 Ti
+tictactoe,958,9,2,accuracy,fnn,FNN,gpu,kfold,10,,,,,,,,,0.9812061403508772,0.9812108559498957,0.9790448414145096,,,,,,,NVIDIA GeForce RTX 3060 Ti
+tictactoe,958,9,2,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.862182,0.862213,0.847232,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+tictactoe,958,9,2,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.695077,0.695198,0.633147,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+tictactoe,958,9,2,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.985395,0.985386,0.983702,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+tictactoe,958,9,2,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.983311,0.983299,0.981345,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+tictactoe,958,9,2,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,862,96,35,3,0.71875,0.71875,0.619663,7.21,0.069,0.509,5.1,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+tictactoe,958,9,2,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,862,96,35,3,0.71875,0.71875,0.619663,6.006,0.089,0.444,389.05,0.184589,,NVIDIA GeForce RTX 3060 Ti
+splice,3190,60,3,accuracy,fnn,FNN,gpu,kfold,10,128,0.1,32,20,,,,,0.947335,0.947335,0.941502,,,,,,,NVIDIA GeForce RTX 3060 Ti
+splice,3190,60,3,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.912226,0.912226,0.903352,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+splice,3190,60,3,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.953918,0.953918,0.949084,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+splice,3190,60,3,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.797806,0.797806,0.798058,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+splice,3190,60,3,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.945768,0.945768,0.93951,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+splice,3190,60,3,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,2871,319,115,3,0.968652,0.968652,0.964129,105.586,1.221,4.884,8.76,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+splice,3190,60,3,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,2871,319,115,3,0.968652,0.968652,0.964129,23.449,0.397,5.611,407.91,0.642117,,NVIDIA GeForce RTX 3060 Ti
+chess,3196,36,2,accuracy,fnn,FNN,gpu,kfold,10,128,0.1,32,20,,,,,0.972177,0.972153,0.972019,,,,,,,NVIDIA GeForce RTX 3060 Ti
+chess,3196,36,2,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.997182,0.997184,0.997178,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+chess,3196,36,2,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.877014,0.877034,0.876611,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+chess,3196,36,2,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.962763,0.962766,0.9626,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+chess,3196,36,2,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.969342,0.969337,0.969286,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+chess,3196,36,2,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,2876,320,115,3,0.925,0.925,0.924894,63.671,0.647,3.131,7.1,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+chess,3196,36,2,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,2876,320,115,3,0.925,0.925,0.924894,18.748,0.247,3.38,390.99,0.291523,,NVIDIA GeForce RTX 3060 Ti
+mushroom,8124,22,2,accuracy,fnn,FNN,gpu,kfold,10,128,0.1,32,20,,,,,1.0,1.0,1.0,,,,,,,NVIDIA GeForce RTX 3060 Ti
+mushroom,8124,22,2,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,1.0,1.0,1.0,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+mushroom,8124,22,2,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.954578,0.954579,0.954317,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+mushroom,8124,22,2,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,1.0,1.0,1.0,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+mushroom,8124,22,2,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,1.0,1.0,1.0,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+mushroom,8124,22,2,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,7311,813,290,3,0.99877,0.99877,0.998768,111.629,1.051,5.021,7.92,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+mushroom,8124,22,2,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,7311,813,290,3,0.99877,0.99877,0.998768,54.968,0.635,5.184,396.57,0.335468,,NVIDIA GeForce RTX 3060 Ti
+nursery,12960,8,5,accuracy,fnn,FNN,gpu,kfold,10,128,0.1,32,20,,,,,0.998148,0.998148,0.79373,,,,,,,NVIDIA GeForce RTX 3060 Ti
+nursery,12960,8,5,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.988503,0.988503,0.769693,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+nursery,12960,8,5,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.902006,0.902006,0.566178,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+nursery,12960,8,5,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.980556,0.980556,0.707216,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+nursery,12960,8,5,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.924923,0.924923,0.707873,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+nursery,12960,8,5,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,11664,1296,460,3,0.89429,0.89429,0.575037,112.388,0.943,9.447,7.64,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+nursery,12960,8,5,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,11664,1296,460,3,0.89429,0.89429,0.575037,73.571,0.774,9.387,395.59,0.189007,,NVIDIA GeForce RTX 3060 Ti
+letter,20000,16,26,accuracy,fnn,FNN,gpu,kfold,10,,,,,,,,,0.9322,0.9322,0.9319896119633584,,,,,,,NVIDIA GeForce RTX 3060 Ti
+letter,20000,16,26,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.8816,0.8816,0.881378,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+letter,20000,16,26,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.64195,0.64195,0.637425,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+letter,20000,16,26,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.95425,0.95425,0.954065,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+letter,20000,16,26,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.7731,0.7731,0.770767,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+letter,20000,16,26,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,18000,2000,705,3,0.8035,0.8035,0.801267,470.406,3.63,17.6,10.14,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+letter,20000,16,26,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,18000,2000,705,3,0.8035,0.8035,0.801267,110.308,1.223,17.274,394.16,0.202351,,NVIDIA GeForce RTX 3060 Ti
+letter,20000,16,26,timing,fnn_b32,FNN,cpu,kfold,1,128,0.1,32,5,18000,2000,2815,3,0.8695,0.8695,0.868648,494.56,3.642,16.975,10.14,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+letter,20000,16,26,timing,fnn_b32,FNN,gpu,kfold,1,128,0.1,32,5,18000,2000,2815,3,0.8695,0.8695,0.868648,430.807,4.155,17.594,414.75,0.082233,,NVIDIA GeForce RTX 3060 Ti
+letter,20000,16,26,timing,fnn_b512,FNN,cpu,kfold,1,128,0.1,512,5,18000,2000,180,3,0.706,0.706,0.702578,457.003,3.67,17.092,10.14,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+letter,20000,16,26,timing,fnn_b512,FNN,gpu,kfold,1,128,0.1,512,5,18000,2000,180,3,0.706,0.706,0.702578,32.755,0.473,17.905,394.51,0.682819,,NVIDIA GeForce RTX 3060 Ti
+krkopt,28056,6,18,accuracy,fnn,FNN,gpu,kfold,10,128,0.1,32,20,,,,,0.568894,0.568898,0.500323,,,,,,,NVIDIA GeForce RTX 3060 Ti
+krkopt,28056,6,18,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.727901,0.727901,0.682303,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+krkopt,28056,6,18,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.246578,0.246578,0.24068,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+krkopt,28056,6,18,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.576597,0.576597,0.491528,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+krkopt,28056,6,18,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.326846,0.326846,0.307125,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+krkopt,28056,6,18,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,25250,2806,990,3,0.435852,0.435852,0.29267,424.551,3.401,8.278,8.15,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+krkopt,28056,6,18,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,25250,2806,990,3,0.435852,0.435852,0.29267,148.064,1.499,9.026,392.2,0.201313,,NVIDIA GeForce RTX 3060 Ti
+adult,48842,13,2,accuracy,fnn,FNN,gpu,kfold,10,128,0.1,32,20,,,,,0.855923,0.855923,0.793091,,,,,,,NVIDIA GeForce RTX 3060 Ti
+adult,48842,13,2,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.817411,0.817411,0.744008,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+adult,48842,13,2,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.832132,0.832132,0.744137,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+adult,48842,13,2,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.827956,0.827955,0.749155,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+adult,48842,13,2,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.851972,0.851972,0.782454,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+adult,48842,13,2,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,43957,4885,1720,3,0.854043,0.854043,0.79318,485.849,4.355,53.089,15.64,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+adult,48842,13,2,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,43957,4885,1720,3,0.854043,0.854043,0.79318,266.98,2.761,53.277,399.72,0.300312,,NVIDIA GeForce RTX 3060 Ti
+connect4,67557,42,3,accuracy,fnn,FNN,gpu,kfold,10,128,0.1,32,20,,,,,0.778022,0.778024,0.617459,,,,,,,NVIDIA GeForce RTX 3060 Ti
+connect4,67557,42,3,accuracy,dtree_gain,decision tree (gain),cpu,kfold,10,,,,,,,,,0.757568,0.757568,0.608405,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+connect4,67557,42,3,accuracy,nbayes,naive Bayes,cpu,kfold,10,,,,,,,,,0.721509,0.721509,0.482619,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+connect4,67557,42,3,accuracy,knn,kNN (k=5),cpu,kfold,10,,,,,,,,,0.809183,0.809183,0.575332,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+connect4,67557,42,3,accuracy,logreg,logistic regression,cpu,kfold,10,,,,,,,,,0.757449,0.757449,0.500951,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+connect4,67557,42,3,timing,fnn_b128,FNN,cpu,kfold,1,128,0.1,128,5,60801,6756,2380,3,0.802842,0.802842,0.550394,1494.873,15.112,71.936,48.05,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+connect4,67557,42,3,timing,fnn_b128,FNN,gpu,kfold,1,128,0.1,128,5,60801,6756,2380,3,0.80299,0.80299,0.549708,485.327,6.527,72.999,462.75,0.37991,,NVIDIA GeForce RTX 3060 Ti
+census,299285,40,2,accuracy,fnn,FNN,gpu,holdout,1,128,0.1,32,20,,29929,,,0.955227,0.955227,0.76233,,,,,,,NVIDIA GeForce RTX 3060 Ti
+census,299285,40,2,accuracy,dtree_gain,decision tree (gain),cpu,holdout,1,,,,,,29929,,,0.934679,0.934679,0.711322,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+census,299285,40,2,accuracy,nbayes,naive Bayes,cpu,holdout,1,,,,,,29929,,,0.85499,0.85499,0.665623,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+census,299285,40,2,accuracy,knn,kNN (k=5),cpu,holdout,1,,,,,,29929,,,0.943767,0.943767,0.695153,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+census,299285,40,2,accuracy,logreg,logistic regression,cpu,holdout,1,,,,,,29929,,,0.952488,0.952488,0.739961,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+census,299285,40,2,timing,fnn_b128,FNN,cpu,holdout,1,128,0.1,128,5,269356,29929,10525,3,0.953991,0.953991,0.744383,7449.794,65.357,1276.455,233.32,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+census,299285,40,2,timing,fnn_b128,FNN,gpu,holdout,1,128,0.1,128,5,269356,29929,10525,3,0.954091,0.954091,0.743993,2304.403,33.554,1234.366,586.39,0.927265,,NVIDIA GeForce RTX 3060 Ti
+covertype,581012,12,7,accuracy,fnn,FNN,gpu,holdout,1,,,,,,58101,,,0.8381955560145264,0.8381955560145264,0.7405328610783216,,,,,,,NVIDIA GeForce RTX 3060 Ti
+covertype,581012,12,7,accuracy,dtree_gain,decision tree (gain),cpu,holdout,1,,,,,,58101,,,0.951808,0.951808,0.919483,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+covertype,581012,12,7,accuracy,nbayes,naive Bayes,cpu,holdout,1,,,,,,58101,,,0.658474,0.658474,0.526758,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+covertype,581012,12,7,accuracy,knn,kNN (k=5),cpu,holdout,1,,,,,,58101,,,0.940053,0.940053,0.896133,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+covertype,581012,12,7,accuracy,logreg,logistic regression,cpu,holdout,1,,,,,,58101,,,0.724566,0.724566,0.525429,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+covertype,581012,12,7,timing,fnn_b128,FNN,cpu,holdout,1,128,0.1,128,5,522911,58101,20430,3,0.770348,0.770348,0.668291,6890.172,58.535,467.461,121.21,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+covertype,581012,12,7,timing,fnn_b128,FNN,gpu,holdout,1,128,0.1,128,5,522911,58101,20430,3,0.766803,0.766803,0.665497,3059.495,34.74,443.392,505.09,0.22369,,NVIDIA GeForce RTX 3060 Ti
+covertype,581012,12,7,timing,fnn_b32,FNN,cpu,holdout,1,128,0.1,32,5,522911,58101,81705,3,0.819401,0.819401,0.710814,7199.878,53.746,458.333,121.2,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+covertype,581012,12,7,timing,fnn_b32,FNN,gpu,holdout,1,128,0.1,32,5,522911,58101,81705,3,0.81718,0.81718,0.702411,11309.086,121.974,427.764,505.23,0.10284,,NVIDIA GeForce RTX 3060 Ti
+covertype,581012,12,7,timing,fnn_b512,FNN,cpu,holdout,1,128,0.1,512,5,522911,58101,5110,3,0.775426,0.775426,0.587037,6524.742,54.752,430.665,121.18,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+covertype,581012,12,7,timing,fnn_b512,FNN,gpu,holdout,1,128,0.1,512,5,522911,58101,5110,3,0.775322,0.775322,0.587517,1169.914,13.261,441.77,520.89,0.707088,,NVIDIA GeForce RTX 3060 Ti
+poker,1025010,10,10,accuracy,fnn,FNN,gpu,holdout,1,128,0.1,32,20,,51251,,,0.528204,0.528204,0.277387,,,,,,,NVIDIA GeForce RTX 3060 Ti
+poker,1025010,10,10,accuracy,dtree_gain,decision tree (gain),cpu,holdout,1,,,,,,51251,,,0.518624,0.518624,0.229719,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+poker,1025010,10,10,accuracy,nbayes,naive Bayes,cpu,holdout,1,,,,,,51251,,,0.501161,0.501161,0.074189,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+poker,1025010,10,10,accuracy,knn,kNN (k=5),cpu,holdout,1,,,,,,51251,,,0.535229,0.535229,0.241022,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+poker,1025010,10,10,accuracy,logreg,logistic regression,cpu,holdout,1,,,,,,51251,,,0.501161,0.501161,0.074189,,,,,,,12th Gen Intel(R) Core(TM) i5-12400F
+poker,1025010,10,10,timing,fnn_b128,FNN,cpu,holdout,1,128,0.1,128,5,973759,51251,38040,3,0.432109,0.432109,0.186194,12592.771,48.691,424.889,184.51,0.0,,12th Gen Intel(R) Core(TM) i5-12400F
+poker,1025010,10,10,timing,fnn_b128,FNN,gpu,holdout,1,128,0.1,128,5,973759,51251,38040,3,0.432401,0.432401,0.185374,5689.051,32.205,421.899,568.43,0.191486,,NVIDIA GeForce RTX 3060 Ti

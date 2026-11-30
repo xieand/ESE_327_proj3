@@ -32,6 +32,8 @@ private:
 struct RunOptions {
     std::string input;
     int folds = 10;              // 0: train and test on the whole table (resubstitution)
+    int test_fold = -1;           // >= 0: evaluate only this CV fold
+    int warmup_rows = 0;         // > 0: fit and predict on up to this many training rows first
     double holdout = 0;          // > 0: one stratified split with this test fraction
     uint64_t seed = 327;
     bool json = false;

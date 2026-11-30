@@ -23,8 +23,11 @@ from __future__ import annotations
 
 import gzip
 import io
+import ssl
+import subprocess
 import sys
 import tarfile
+import urllib.error
 import urllib.request
 import zipfile
 from collections import Counter
@@ -117,8 +120,15 @@ def download(url: str, name: str) -> bytes:
             break
     else:
         print(f"  downloading {url}")
-        with urllib.request.urlopen(url, timeout=60) as response:
-            payload = response.read()
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                payload = response.read()
+        except urllib.error.URLError as error:
+            if sys.platform != "win32" or not isinstance(error.reason, ssl.SSLCertVerificationError):
+                raise
+            # Windows curl can verify the UCI chain with the OS certificate store.
+            payload = subprocess.check_output(["curl.exe", "--fail", "--silent", "--show-error", "--location",
+                                               "--max-time", "120", url])
 
     with staged_file(path) as staged:
         staged.write_bytes(payload)

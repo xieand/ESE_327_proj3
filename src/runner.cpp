@@ -1,5 +1,6 @@
 #include "runner.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <fstream>
 #include <numeric>
@@ -102,6 +103,11 @@ void parse_run_options(Args& args, RunOptions& opt) {
     args.value("--folds", opt.folds);
     if (args.value("--holdout", opt.holdout) && !(opt.holdout > 0 && opt.holdout < 1))
         throw std::invalid_argument("--holdout must be in (0, 1)");
+    if (args.value("--test-fold", opt.test_fold) &&
+        (opt.holdout > 0 || opt.test_fold < 0 || opt.test_fold >= opt.folds))
+        throw std::invalid_argument("--test-fold must select an existing cross-validation fold");
+    if (args.value("--warmup-rows", opt.warmup_rows) && opt.warmup_rows < 1)
+        throw std::invalid_argument("--warmup-rows must be positive");
     args.value("--seed", opt.seed);
     args.value("--predictions", opt.predictions);
     args.value("--dump-folds", opt.dump_folds);
@@ -115,6 +121,8 @@ const char* run_options_help() {
     return "  --folds K            stratified K-fold cross-validation (default 10)\n"
            "                       0 = train and test on the whole table\n"
            "  --holdout F          one stratified split with fraction F as the test set\n"
+           "  --test-fold I        evaluate only cross-validation fold I (zero-based)\n"
+           "  --warmup-rows N      run an untimed fit and prediction on up to N training rows\n"
            "  --seed S             seed of the split (default 327)\n"
            "  --predictions file   write the predicted label of every tested record\n"
            "  --dump-folds file    write one fold id per record (holdout: 0=train, 1=test)\n"
@@ -152,6 +160,20 @@ EvalResult run_evaluation(const Dataset& data, const RunOptions& opt, const RunI
         splits.push_back(std::move(s));
     } else {
         splits = kfold_splits(fold_of, opt.folds);
+        if (opt.test_fold >= 0) {
+            Split selected = std::move(splits.at(static_cast<size_t>(opt.test_fold)));
+            splits.clear();
+            splits.push_back(std::move(selected));
+        }
+    }
+
+    if (opt.warmup_rows > 0) {
+        const auto& train = splits.front().train;
+        const size_t count = std::min(train.size(), static_cast<size_t>(opt.warmup_rows));
+        const auto sample = take_rows(data, std::vector<uint32_t>(train.begin(), train.begin() + count));
+        auto warmup = make();
+        warmup->fit(sample);
+        warmup->predict(sample);
     }
 
     EvalResult r = evaluate(data, splits, make);
@@ -185,6 +207,9 @@ EvalResult run_evaluation(const Dataset& data, const RunOptions& opt, const RunI
                     r.mean_accuracy, r.std_accuracy, r.pooled.accuracy(), r.pooled.macro_f1(), train_ms, predict_ms,
                     info.read_ms, host_mb, device_mb);
         for (const auto& kv : r.info) std::printf(",\"%s\":%.6g", json_escape(kv.first).c_str(), kv.second);
+        if (k == 1) std::printf(",\"train_rows\":%zu,\"test_rows\":%zu", r.folds.front().n_train, r.folds.front().n_test);
+        if (opt.test_fold >= 0) std::printf(",\"test_fold\":%d", opt.test_fold);
+        if (opt.warmup_rows > 0) std::printf(",\"warmup_rows\":%d", opt.warmup_rows);
         std::printf("}\n");
     } else if (!opt.quiet) {
         std::printf("== %s (%s) on %s\n", info.algorithm.c_str(), info.device.id.c_str(), opt.input.c_str());
@@ -196,6 +221,8 @@ EvalResult run_evaluation(const Dataset& data, const RunOptions& opt, const RunI
             std::printf("evaluation       : holdout, %.2f%% tested\n", 100.0 * r.pooled.n / data.num_rows());
         else if (resubstitution)
             std::printf("evaluation       : trained and tested on the whole table\n");
+        else if (opt.test_fold >= 0)
+            std::printf("evaluation       : fold %d of %d (zero-based)\n", opt.test_fold, opt.folds);
         else
             std::printf("evaluation       : %d-fold cross-validation\n", opt.folds);
         if (!opt.load_folds.empty())
