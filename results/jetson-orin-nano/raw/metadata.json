@@ -1,0 +1,42 @@
+{
+  "utc": "2026-12-09T01:24:57.761005+00:00",
+  "target": "jetson",
+  "os": "Linux-6.8.12-1021-tegra-aarch64-with-glibc2.39",
+  "cpu": "aarch64",
+  "compilers": {
+    "CXX": {
+      "ID": "GNU",
+      "VERSION": "13.3.0"
+    },
+    "CUDA": {
+      "ID": "NVIDIA",
+      "VERSION": "13.2.86"
+    }
+  },
+  "cmake": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CUDA_ARCHITECTURES": "87",
+    "CMAKE_CUDA_FLAGS": "",
+    "CMAKE_CUDA_FLAGS_RELEASE": "",
+    "CMAKE_CXX_FLAGS": "",
+    "CMAKE_CXX_FLAGS_RELEASE": "-O3 -DNDEBUG",
+    "CMAKE_GENERATOR": "Unix Makefiles"
+  },
+  "repeats": 3,
+  "seed": 327,
+  "hidden": 128,
+  "learning_rate": 0.1,
+  "epochs": 5,
+  "primary_batch_size": 128,
+  "cv_test_fold": 0,
+  "board": "NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super",
+  "jetpack": "unavailable (dpkg-query: no packages found matching nvidia-jetpack)",
+  "l4t": "nvidia-l4t-core\t39.2.1-20260806224157",
+  "power_mode": "NV Power Mode: 25W\n1",
+  "clocks": "unavailable (sudo: a password is required)",
+  "board_ram_sampling": {
+    "interval_ms": 20.0,
+    "usage": "(/proc/meminfo MemTotal - MemAvailable) / 1024 KiB per MiB"
+  },
+  "gpu": "Orin"
+}
