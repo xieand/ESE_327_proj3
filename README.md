@@ -20,7 +20,7 @@ University.
 * **The same network on both devices.** CPU and CUDA share initialization, batch order and
   update count; the largest gradient difference on the RTX 3060 Ti is 5.96 × 10⁻⁸ and all 14
   saved-fold prediction checks agree.
-* **1.5 to 4.5× faster training on the GPU** on the 11 datasets above 1,000 records at batch
+* **1.5 to 4.5× faster training on the desktop GPU** on the 11 datasets above 1,000 records at batch
   size 128, and up to 14× at batch size 512 (letter: 457 ms to 32.8 ms per fold).
   Only the smallest table, votes, trains slower on the GPU.
 * **The most accurate classifier, or tied for it, on 4 of the 13 datasets** (nursery,
@@ -52,7 +52,7 @@ University.
 | --------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
 | CPU (runs `fnn_cpu`, single-threaded) | Intel Core i5-12400F                                              | Jetson Orin Nano, 6-core Arm Cortex-A78AE          |
 | GPU (runs `fnn_gpu`)                  | NVIDIA GeForce RTX 3060 Ti, compute capability 8.6, driver 621.40 | Orin integrated Ampere GPU, compute capability 8.7 |
-| Software                                | Windows 11; MSVC 19.44, CUDA 13.5, CMake Release                  | pending board access                               |
+| Software                                | Windows 11; MSVC 19.44, CUDA 13.5, CMake Release                  | Linux 6.8.12-tegra, GNU 13.3, CUDA 13.2.86, Release, 25 W                               |
 
 ### Accuracy
 
@@ -79,7 +79,7 @@ programs.
 
 ![Accuracy of every classifier on every dataset](results/rtx3060ti/accuracy.png)
 
-### GPU speedup
+### Desktop GPU speedup
 
 Training and prediction time per fold in milliseconds, batch size 128, 128 hidden units,
 learning rate 0.1, 5 epochs. One fold per dataset (fold 0, or the holdout split), median
@@ -102,7 +102,19 @@ transfers. Speedup = CPU time / GPU time.
 | tictactoe |        862 |      7.21 |      6.01 |   **1.2×** |        0.07 |        0.09 |            0.78× |
 | votes     |        391 |      4.64 |      7.96 |            0.58× |        0.05 |        0.08 |            0.59× |
 
-### Batch size
+### Desktop and lab comparison
+
+At batch 128, CUDA trained faster on 12 of the 13 datasets on both machines. Letter
+had the largest Jetson training speedup (868 ms on CPU, 181 ms on GPU, or 4.8×).
+The desktop GPU finished the same fold in 110 ms despite its smaller 4.3× speedup.
+For poker, the Jetson cut training from 22.9 s to 10.3 s, while prediction took
+59.7 ms on CPU and 60.7 ms on GPU. The lab run also passed the native CUDA parity checks.
+
+![Training and prediction speedup for the desktop and lab Jetson, relative to each machine's CPU](results/desktop-vs-lab.png)
+
+[Jetson timing and peak memory](results/jetson-orin-nano/summary.md) · [Lab parity log](results/jetson-orin-nano/raw/cuda_parity.txt)
+
+### Desktop batch size
 
 With the rows and epochs fixed, a larger batch means fewer, larger updates. The CPU time
 barely moves; the GPU time falls with the number of kernel launches and transfers.
@@ -249,6 +261,12 @@ python3 scripts/benchmark.py --build-dir build/cuda --target desktop --out resul
 Results go to `results/desktop/summary.md` and `bench.csv`, with plots if Matplotlib is
 installed. On the Orin Nano, use `--target jetson --out results/jetson-orin-nano`.
 
+Rebuild the comparison plot from the two recorded benchmark tables with Matplotlib:
+
+```bash
+python3 scripts/compare_machines.py results/rtx3060ti results/jetson-orin-nano --out results/desktop-vs-lab.png
+```
+
 ### Makefile
 
 To compare the Makefile binaries on the same saved UCI splits, run:
@@ -269,14 +287,15 @@ the benchmark driver reads compiler and architecture settings from the CMake bui
 Fetch all 13 datasets and generate their splits by omitting dataset names from the two
 Python preparation commands for your build. Build the four CPU baselines with `make cpu`
 in the sibling [Parallel-Decision-Tree checkout](https://github.com/xieand/Parallel-Decision-Tree/tree/ec9348641b7c690061d734dcb8c24f840090de22).
-From this repo's root, set `fnn_dir` to your build's executable directory:
+The scripts also recognize the sibling checkout name `ESE_327_proj2`. For another location,
+pass `--baseline-dir PATH/TO/bin`. From this repo's root, set `fnn_dir` to your build's executable directory:
 
 ```bash
 fnn_dir=bin  # use build/cuda for CMake
 for dataset in tictactoe letter covertype; do
-  python3 scripts/accuracy_sweep.py "$dataset" --fnn-dir "$fnn_dir" --baseline-dir ../Parallel-Decision-Tree/bin
+  python3 scripts/accuracy_sweep.py "$dataset" --fnn-dir "$fnn_dir"
 done
-python3 scripts/accuracy_compare.py baselines --baseline-dir ../Parallel-Decision-Tree/bin
+python3 scripts/accuracy_compare.py baselines
 python3 scripts/accuracy_compare.py finish --fnn-dir "$fnn_dir"
 ```
 
@@ -288,11 +307,10 @@ The accuracy drivers write their results to `results/rtx3060ti/raw/`.
 
 The hardcopy report covers the forward and backward equations, the worked validation
 example, the hyperparameter sweep, classifier accuracy, and CPU/CUDA timing and memory.
-[Print-ready PDF](report/ese327-project3.pdf) · [Browser version](report/ese327-project3.html)
+[Concise Word report](report/ESE327_Project3_Report.docx) · [Detailed PDF](report/ese327-project3.pdf) · [Detailed browser version](report/ese327-project3.html)
 
 Rebuild it with Python 3.10 or newer and Chrome, Chromium, or Edge using
-`python report/build_report.py`. It adds the Jetson timing pages when
-`results/jetson-orin-nano/bench.csv` exists.
+`python report/build_report.py`. The report includes the desktop and Jetson timing tables, peak memory and the cross-machine figure.
 
 ## Repository layout
 
